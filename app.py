@@ -8,7 +8,7 @@ from flask import Flask, jsonify, redirect, render_template, request, send_from_
 from users import LOGIN_USERS, STUDENTS
 
 app = Flask(__name__)
-app.secret_key = "change-this-secret-key-before-deploying"
+app.secret_key = os.environ.get("867078c81a071a777ed4f04206cc1064", "local-development-secret")
 SCHOOL_NAME = "ECHAGUE NATIONAL HIGH SCHOOL"
 
 DATA_DIR = Path(
