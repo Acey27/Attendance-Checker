@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ school_name }} | Login</title>
+  <meta name="theme-color" content="#b5121b">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+</head>
+<body class="center-page">
+  <main class="login-card">
+    <div class="brand-mark">✓</div>
+    <p class="eyebrow">{{ school_name }}</p>
+    <h1>Welcome in.</h1>
+    <p class="muted">Enter your access password to open the attendance checker.</p>
+    <form method="post" class="login-form">
+      <label for="password">Access password</label>
+      <input id="password" name="password" type="password" placeholder="Enter password" required autofocus>
+      {% if error %}<p class="error-message">{{ error }}</p>{% endif %}
+      <button class="primary-button" type="submit">Unlock door <span>→</span></button>
+    </form>
+    <p class="small-note">Authorized staff only</p>
+    <button id="install-app" class="install-button" type="button" hidden>Install app</button>
+  </main>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attendance Checker | {{ school_name }}</title>
+  <meta name="theme-color" content="#b5121b">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('attendance') }}"><span>✓</span> {{ school_name }}</a>
+    <div class="account"><span>{{ user.name }}</span><button id="install-app" class="install-button" type="button" hidden>Install app</button><a href="{{ url_for('logout') }}">Log out</a></div>
+  </header>
+  <main class="dashboard">
+    <section class="intro">
+      <p class="eyebrow">TODAY'S ATTENDANCE</p>
+      <h1>Check someone in.</h1>
+      <p class="muted">Capture the full school ID or enter the LRN to record attendance.</p>
+      <p class="schedule-note">Class hours: 7:16 AM - 11:00 AM and 1:00 PM - 5:00 PM</p>
+    </section>
+    <section class="checker-grid">
+      <div class="scan-panel panel">
+        <div class="panel-heading"><h2>Scan school ID</h2><span class="live-dot">Ready</span></div>
+        <div class="camera-view">
+          <video id="camera-preview" autoplay playsinline muted></video>
+          <div class="card-guide">Place the whole ID inside this frame</div>
+          <canvas id="capture-canvas" hidden></canvas>
+        </div>
+        <p id="scan-status" class="scan-status">Start the camera, hold the whole ID inside the frame, then press Read ID.</p>
+        <div class="scan-controls">
+          <button id="start-scan" class="secondary-button" type="button">Start camera</button>
+          <button id="read-id" class="primary-button" type="button" disabled>Read ID</button>
+          <button id="stop-scan" class="stop-button" type="button" disabled>Stop camera</button>
+        </div>
+      </div>
+      <div class="manual-panel panel">
+        <div class="panel-heading"><h2>Manual entry</h2></div>
+        <form id="attendance-form">
+          <label for="lrn">Learner Reference Number (LRN)</label>
+          <div class="input-row">
+            <input id="lrn" type="text" inputmode="numeric" placeholder="e.g. 123456789001" autocomplete="off" required>
+            <button class="primary-button" type="submit">Check in</button>
+          </div>
+        </form>
+        <div id="message" class="message" role="status"></div>
+        <div id="result" class="result-card" hidden>
+          <div class="result-top"><span id="result-status" class="status-pill">PRESENT</span><span id="record-time"></span></div>
+          <h2 id="student-name"></h2>
+          <p id="result-sub-status" class="result-sub-status"></p>
+          <div class="details"><p><b>LRN</b><span id="student-lrn"></span></p><p><b>Grade level</b><span id="student-grade"></span></p><p><b>Section</b><span id="student-section"></span></p></div>
+        </div>
+      </div>
+    </section>
+    <p class="help-text">Sample LRNs: {% for lrn in lrns %}<button class="id-link" data-id="{{ lrn }}">{{ lrn }}</button>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+    <section class="roster-panel panel" aria-labelledby="roster-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">DAILY ATTENDANCE</p>
+          <h2 id="roster-title">Attendance list</h2>
+        </div>
+        <div class="roster-actions">
+          <span class="roster-count">{{ student_rows | selectattr("status", "equalto", "PRESENT") | list | length }}/{{ student_rows | length }} present</span>
+          <button id="refresh-attendance" class="refresh-button" type="button">Refresh attendance</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="attendance-table">
+          <thead>
+            <tr><th>Name</th><th>LRN</th><th>Grade level</th><th>Section</th><th>Status</th><th>Sub-status</th><th>Time</th></tr>
+          </thead>
+          <tbody>
+            {% for student in student_rows %}
+            <tr data-student-lrn="{{ student.lrn }}">
+              <td data-label="Name"><strong>{{ student.name }}</strong></td>
+              <td data-label="LRN">{{ student.lrn }}</td>
+              <td data-label="Grade level">{{ student.grade_level }}</td>
+              <td data-label="Section">{{ student.section }}</td>
+              <td data-label="Status"><span class="attendance-status {{ student.status | lower }}">{{ student.status }}</span></td>
+              <td data-label="Sub-status"><span class="attendance-sub-status {{ student.sub_status | lower | replace(' ', '-') }}">{{ student.sub_status }}</span></td>
+              <td data-label="Time" class="attendance-time">{{ student.time }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    window.studentLRNs = {{ lrns | tojson }};
+  </script>
+</body>
+</html>

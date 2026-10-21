@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome in | {{ school_name }}</title>
+  <meta name="theme-color" content="#b5121b">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+</head>
+<body class="welcome-page">
+  <main class="welcome-scene">
+    <div class="welcome-icon"><span>✓</span></div>
+    <p class="eyebrow">{{ school_name }}</p>
+    <h1>Welcome In!</h1>
+    <p class="welcome-person">{{ user.name }} <span>{{ user.role }}</span></p>
+    <div class="door-animation" aria-label="Unlocking door animation">
+      <div class="door"><div class="door-knob"></div></div>
+      <div class="door-frame"></div>
+    </div>
+    <a class="primary-button welcome-button" href="{{ url_for('attendance') }}">Open attendance checker <span>→</span></a>
+    <button id="install-app" class="install-button" type="button" hidden>Install app</button>
+  </main>
+</body>
+</html>
