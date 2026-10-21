@@ -79,7 +79,7 @@ Edit [users.py](users.py). Add a login entry to `LOGIN_USERS`, and add students 
 }
 ```
 
-Example login password is `SPSTEM`. Change it before real use. Attendance records are saved in [attendance.json](attendance.json), with one record per student per date. No database is used.
+Example login password is `SPSTEM`. Change it before real use. Attendance records are saved in [attendance.json](attendance.json), with one record per student per date. Dates and times use the school's Asia/Manila timezone. No database is used.
 
 The attendance page also includes a daily roster table. Students begin as `ABSENT`, and their row changes to `PRESENT` with the check-in time after a successful LRN check-in. The table is rebuilt from `attendance.json` whenever the page is opened.
 

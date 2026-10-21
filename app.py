@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -10,6 +10,7 @@ from users import LOGIN_USERS, STUDENTS
 app = Flask(__name__)
 app.secret_key = os.environ.get("867078c81a071a777ed4f04206cc1064", "local-development-secret")
 SCHOOL_NAME = "ECHAGUE NATIONAL HIGH SCHOOL"
+LOCAL_TIMEZONE = timezone(timedelta(hours=8), "Asia/Manila")
 
 DATA_DIR = Path(
     os.environ.get(
@@ -51,6 +52,10 @@ def save_attendance(records):
     temporary_file.replace(ATTENDANCE_FILE)
 
 
+def local_now():
+    return datetime.now(LOCAL_TIMEZONE)
+
+
 def classify_check_in(check_in_time):
     morning_start = check_in_time.replace(hour=7, minute=16, second=0, microsecond=0)
     morning_end = check_in_time.replace(hour=11, minute=0, second=0, microsecond=0)
@@ -65,7 +70,9 @@ def classify_check_in(check_in_time):
 
 
 def daily_student_rows():
-    today = datetime.now().strftime("%Y-%m-%d")
+    now = local_now()
+    today = now.strftime("%Y-%m-%d")
+    display_date = now.strftime("%B %d, %Y")
     records = load_attendance()
     rows = []
     for student in STUDENTS:
@@ -75,6 +82,7 @@ def daily_student_rows():
                 **student,
                 "status": record["status"] if record else "ABSENT",
                 "sub_status": record.get("sub_status", "-") if record else "-",
+                "date": record["date"] if record else display_date,
                 "time": record["time"] if record else "-",
             }
         )
@@ -112,6 +120,7 @@ def attendance():
         "attendance.html",
         user=logged_in_user(),
         school_name=SCHOOL_NAME,
+        current_date=local_now().strftime("%A, %B %d, %Y"),
         lrns=[student["lrn"] for student in STUDENTS],
         student_rows=daily_student_rows(),
     )
@@ -131,7 +140,7 @@ def record_attendance():
     if not student:
         return jsonify({"error": "No student was found for that LRN."}), 404
 
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = local_now().strftime("%Y-%m-%d")
     records = load_attendance()
     key = f"{today}:{student['lrn']}"
     if key in records:
@@ -144,7 +153,7 @@ def record_attendance():
             }
         )
 
-    now = datetime.now()
+    now = local_now()
     status, sub_status = classify_check_in(now)
     record = {
         "date": now.strftime("%B %d, %Y"),
@@ -172,7 +181,7 @@ def reset_today_attendance():
     if not logged_in_user():
         return jsonify({"error": "Please log in first."}), 401
 
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = local_now().strftime("%Y-%m-%d")
     records = load_attendance()
     remaining_records = {
         key: record for key, record in records.items() if not key.startswith(f"{today}:")

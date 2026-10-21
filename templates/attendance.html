@@ -20,6 +20,7 @@
     <section class="intro">
       <p class="eyebrow">TODAY'S ATTENDANCE</p>
       <h1>Check someone in.</h1>
+      <p class="current-date">{{ current_date }}</p>
       <p class="muted">Capture the full school ID or enter the LRN to record attendance.</p>
       <p class="schedule-note">Class hours: 7:16 AM - 11:00 AM and 1:00 PM - 5:00 PM</p>
     </section>
@@ -56,7 +57,6 @@
         </div>
       </div>
     </section>
-    <p class="help-text">Sample LRNs: {% for lrn in lrns %}<button class="id-link" data-id="{{ lrn }}">{{ lrn }}</button>{% if not loop.last %} · {% endif %}{% endfor %}</p>
     <section class="roster-panel panel" aria-labelledby="roster-title">
       <div class="panel-heading">
         <div>
@@ -71,7 +71,7 @@
       <div class="table-wrap">
         <table class="attendance-table">
           <thead>
-            <tr><th>Name</th><th>LRN</th><th>Grade level</th><th>Section</th><th>Status</th><th>Sub-status</th><th>Time</th></tr>
+            <tr><th>Name</th><th>LRN</th><th>Grade level</th><th>Section</th><th>Status</th><th>Sub-status</th><th>Date</th><th>Time</th></tr>
           </thead>
           <tbody>
             {% for student in student_rows %}
@@ -82,6 +82,7 @@
               <td data-label="Section">{{ student.section }}</td>
               <td data-label="Status"><span class="attendance-status {{ student.status | lower }}">{{ student.status }}</span></td>
               <td data-label="Sub-status"><span class="attendance-sub-status {{ student.sub_status | lower | replace(' ', '-') }}">{{ student.sub_status }}</span></td>
+              <td data-label="Date" class="attendance-date">{{ student.date }}</td>
               <td data-label="Time" class="attendance-time">{{ student.time }}</td>
             </tr>
             {% endfor %}

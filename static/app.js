@@ -52,6 +52,7 @@ function updateRoster(lrn, record) {
   const subStatus = row.querySelector(".attendance-sub-status");
   subStatus.textContent = record.sub_status || "-";
   subStatus.className = `attendance-sub-status ${(record.sub_status || "-").toLowerCase().replaceAll(" ", "-")}`;
+  row.querySelector(".attendance-date").textContent = record.date;
   row.querySelector(".attendance-time").textContent = record.time;
   const presentCount = document.querySelectorAll(".attendance-status.present").length;
   const totalCount = document.querySelectorAll(".attendance-table tbody tr").length;
