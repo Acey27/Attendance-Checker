@@ -1,5 +1,6 @@
-const CACHE_NAME = "attendance-checker-v4";
+const CACHE_NAME = "attendance-checker-v5";
 const APP_SHELL = [
+  "/",
   "/static/app.js",
   "/static/style.css",
   "/static/pwa.js",
