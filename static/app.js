@@ -416,11 +416,14 @@ function focusEmptyChair() {
 
 function markNoResponse(student) {
   if (!student) return;
+  const now = new Date();
+  const date = now.toLocaleDateString("en-US", {month: "long", day: "2-digit", year: "numeric"});
+  const time = now.toLocaleTimeString("en-US", {hour: "2-digit", minute: "2-digit"});
   student.status = "ABSENT";
   student.sub_status = "";
-  student.date = "";
-  student.time = "";
-  updateTabletRow(student, {status: "ABSENT", date: "", time: ""});
+  student.date = date;
+  student.time = time;
+  updateTabletRow(student, {status: "ABSENT", date, time});
   updateProgress();
 }
 
