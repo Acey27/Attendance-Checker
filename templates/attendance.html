@@ -21,7 +21,7 @@
   <section id="tablet-overlay" class="tablet-overlay" hidden aria-label="Teacher tablet">
     <div class="tablet-window">
       <div class="tablet-window-top"><div><p class="eyebrow">CLASSROOM ROLL CALL</p><h2>Attendance workbook</h2></div><button id="tablet-close" class="tablet-close" type="button">Close</button></div>
-      <div class="tablet-actions"><button id="tablet-scan" class="tablet-action" type="button">Scan ID</button><button id="tablet-call" class="tablet-action" type="button">Call Surname</button><label id="call-student-panel" class="call-student-panel" hidden><input id="call-surname" type="text" autocomplete="off" placeholder="Last name"></label><span id="tablet-task" class="tablet-task">Choose an attendance mission.</span></div>
+      <div class="tablet-actions"><button id="tablet-scan" class="tablet-action" type="button">Scan ID</button><label id="call-student-panel" class="call-student-panel"><input id="call-surname" type="text" autocomplete="off" placeholder="Last name"><button id="tablet-call" class="tablet-action" type="button" disabled>Call Surname</button></label><span id="tablet-task" class="tablet-task">Enter a surname before calling.</span></div>
       <div class="tablet-sheet"><table><thead><tr><th>#</th><th>Full name</th><th>LRN</th><th>Grade</th><th>Section</th><th>Status</th><th>Date</th><th>Time</th></tr></thead><tbody id="tablet-roster"></tbody></table></div>
       <div class="tablet-footer"><span><b id="tablet-total">0/18</b> present today</span><button id="tablet-reset" class="tablet-reset" type="button">Reset today's attendance</button></div>
     </div>

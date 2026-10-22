@@ -65,7 +65,7 @@ function renderTabletRoster() {
     const record = student;
     const row = document.createElement("tr");
     row.dataset.lrn = student.lrn;
-    row.innerHTML = `<td>${index + 1}</td><td>${student.name}</td><td>${student.lrn}</td><td>${student.grade_level}</td><td>${student.section}</td><td class="sheet-status ${student.status === "PRESENT" ? "sheet-present" : "sheet-absent"}">${student.status}</td><td class="sheet-date">${record.date || "-"}</td><td class="sheet-time">${record.time || "-"}</td>`;
+    row.innerHTML = `<td data-label="#">${index + 1}</td><td data-label="Full name">${student.name}</td><td data-label="LRN">${student.lrn}</td><td data-label="Grade">${student.grade_level}</td><td data-label="Section">${student.section}</td><td data-label="Status" class="sheet-status ${student.status === "PRESENT" ? "sheet-present" : "sheet-absent"}">${student.status}</td><td data-label="Date" class="sheet-date">${record.date || "-"}</td><td data-label="Time" class="sheet-time">${record.time || "-"}</td>`;
     body.appendChild(row);
   });
   updateProgress();
@@ -83,14 +83,11 @@ function updateTabletRow(student, record) {
 }
 
 function clearTabletAttendance() {
-  const now = new Date();
-  const date = now.toLocaleDateString("en-US", {month: "long", day: "2-digit", year: "numeric"});
-  const time = now.toLocaleTimeString("en-US", {hour: "2-digit", minute: "2-digit"});
   students.forEach((student) => {
-    student.status = "ABSENT";
-    student.sub_status = "-";
-    student.date = date;
-    student.time = time;
+    student.status = "";
+    student.sub_status = "";
+    student.date = "";
+    student.time = "";
   });
   $("#tablet-empty").hidden = false;
   $("#tablet-content").hidden = true;
@@ -389,10 +386,13 @@ function moveTeacher(delta) {
 function focusStudent(student, showStudentCard = false) {
   const node = classroomObjects.find((item) => item.userData.student && item.userData.student.lrn === student.lrn);
   if (!node) return;
+  if (selectedObject?.userData.leftArm) selectedObject.userData.leftArm.rotation.z = 0;
   if (selectedObject?.userData.rightArm) selectedObject.userData.rightArm.rotation.z = 0;
   if (selectedObject?.userData.idCard) selectedObject.userData.idCard.visible = false;
   selectedObject = node;
   node.userData.raisedAt = performance.now();
+  node.userData.leftArm.rotation.z = -2.35;
+  node.userData.rightArm.rotation.z = 0;
   cameraFocus = {node, started: performance.now(), duration: 2100};
   setText("#selected-name", student.name);
   setText("#selected-surname", `${student.name.split(" ").pop()} is raising a hand.`);
@@ -404,6 +404,7 @@ function focusStudent(student, showStudentCard = false) {
 
 function focusEmptyChair() {
   if (!emptySeats.length) return;
+  if (selectedObject?.userData.leftArm) selectedObject.userData.leftArm.rotation.z = 0;
   if (selectedObject?.userData.rightArm) selectedObject.userData.rightArm.rotation.z = 0;
   if (selectedObject?.userData.idCard) selectedObject.userData.idCard.visible = false;
   const chair = emptySeats[Math.floor(Math.random() * emptySeats.length)];
@@ -519,7 +520,8 @@ function openTablet() {
   if (!gameState.sitting) return;
   gameState.tabletOpen = true;
   gameState.moving = false;
-  $("#call-student-panel").hidden = true;
+  $("#call-surname").value = "";
+  $("#tablet-call").disabled = true;
   show("tablet-overlay");
   setText("#tablet-task", "Choose an attendance mission.");
 }
@@ -543,12 +545,6 @@ function chooseScan() {
 }
 
 function openCallPanel() {
-  if (!$("#call-student-panel").hidden) {
-    chooseSurname();
-    return;
-  }
-  $("#call-student-panel").hidden = false;
-  $("#tablet-task").textContent = "Enter a surname, then call the student.";
   $("#call-surname").focus();
 }
 
@@ -656,7 +652,9 @@ function animate() {
   if (!gameState.unlocked && teacher.position.distanceTo(new THREE.Vector3(0, 0, 5.1)) < 2.8) setText("#game-hint", "Press E or tap the door to enter the password.");
   if (selectedObject && selectedObject.userData.raisedAt) {
     const elapsed = (performance.now() - selectedObject.userData.raisedAt) / 1000;
-    selectedObject.userData.rightArm.rotation.z = -0.9 - Math.sin(elapsed * 5) * 0.12;
+    const handBob = Math.sin(elapsed * 5) * 0.12;
+    selectedObject.userData.leftArm.rotation.z = -2.35 - handBob;
+    selectedObject.userData.rightArm.rotation.z = 0;
   }
   updateFocus();
   updateThirdPersonCamera();
@@ -668,9 +666,10 @@ $("#password-form").addEventListener("submit", async (event) => { event.preventD
 $("#tablet-toggle").addEventListener("click", openTablet);
 $("#tablet-close").addEventListener("click", closeTablet);
 $("#tablet-scan").addEventListener("click", chooseScan);
-$("#tablet-call").addEventListener("click", openCallPanel);
+$("#tablet-call").addEventListener("click", chooseSurname);
 $("#call-method").addEventListener("click", chooseSurname);
-$("#call-surname").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); chooseSurname(); } });
+$("#call-surname").addEventListener("input", (event) => { $("#tablet-call").disabled = !event.target.value.trim(); });
+$("#call-surname").addEventListener("keydown", (event) => { if (event.key === "Enter" && event.target.value.trim()) { event.preventDefault(); chooseSurname(); } });
 $("#scan-method").addEventListener("click", chooseScan);
 $("#start-scan").addEventListener("click", startCamera); $("#stop-scan").addEventListener("click", stopCamera); $("#read-id").addEventListener("click", readIdCard);
 $("#confirm-student").addEventListener("click", async () => { if (!gameState.selectedStudent) return; try { await checkIn(gameState.selectedStudent); } catch (error) { setText("#student-message", error.message); } });

@@ -72,7 +72,6 @@ def classify_check_in(check_in_time):
 def daily_student_rows():
     now = local_now()
     today = now.strftime("%Y-%m-%d")
-    display_date = now.strftime("%B %d, %Y")
     records = load_attendance()
     rows = []
     for student in STUDENTS:
@@ -80,10 +79,10 @@ def daily_student_rows():
         rows.append(
             {
                 **student,
-                "status": record["status"] if record else "ABSENT",
-                "sub_status": record.get("sub_status", "-") if record else "-",
-                "date": record["date"] if record else display_date,
-                "time": record["time"] if record else now.strftime("%I:%M %p"),
+                "status": record["status"] if record else "",
+                "sub_status": record.get("sub_status", "") if record else "",
+                "date": record["date"] if record else "",
+                "time": record["time"] if record else "",
             }
         )
     return rows
