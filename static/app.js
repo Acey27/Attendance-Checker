@@ -414,6 +414,16 @@ function focusEmptyChair() {
   updateStatus("No response", "No student raised a hand. The camera is showing an empty chair.");
 }
 
+function markNoResponse(student) {
+  if (!student) return;
+  student.status = "ABSENT";
+  student.sub_status = "";
+  student.date = "";
+  student.time = "";
+  updateTabletRow(student, {status: "ABSENT", date: "", time: ""});
+  updateProgress();
+}
+
 function updateFocus() {
   if (!cameraFocus) return;
   const node = cameraFocus.node;
@@ -505,8 +515,9 @@ function chooseSurname() {
   gameState.attendanceMode = "call";
   gameState.selectedStudent = eligible[Math.floor(Math.random() * eligible.length)];
   if (Math.random() < 0.3) {
+    markNoResponse(gameState.selectedStudent);
     focusEmptyChair();
-    setText("#game-hint", `${gameState.selectedStudent.name.split(" ").pop()} did not raise a hand. The camera is showing an empty chair.`);
+    setText("#game-hint", `${gameState.selectedStudent.name.split(" ").pop()} did not raise a hand. Marked ABSENT with no date or time.`);
     gameState.selectedStudent = null;
     return;
   }
