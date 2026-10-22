@@ -9,6 +9,7 @@ const scanStatus = document.querySelector("#scan-status");
 const video = document.querySelector("#camera-preview");
 const canvas = document.querySelector("#capture-canvas");
 const refreshAttendanceButton = document.querySelector("#refresh-attendance");
+window.studentLRNs = JSON.parse(document.body.dataset.studentLrns || "[]");
 let cameraStream;
 let ocrRunning = false;
 
@@ -148,6 +149,9 @@ async function readIdCard() {
   canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
   try {
     const result = await Tesseract.recognize(canvas, "eng", {
+      workerPath: "/static/vendor/worker.min.js",
+      corePath: "/static/vendor/tesseract-core.wasm.js",
+      langPath: "/static/vendor/tessdata",
       logger: (progress) => {
         if (progress.status === "recognizing text") {
           scanStatus.textContent = `Reading ID card... ${Math.round(progress.progress * 100)}%`;

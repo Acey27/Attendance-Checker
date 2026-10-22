@@ -8,10 +8,10 @@
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <script src="{{ url_for('static', filename='vendor/tesseract.min.js') }}" defer></script>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
-<body>
+<body data-student-lrns="{{ lrns | tojson | forceescape }}">
   <header class="topbar">
     <a class="brand" href="{{ url_for('attendance') }}"><span>✓</span> {{ school_name }}</a>
     <div class="account"><span>{{ user.name }}</span><button id="install-app" class="install-button" type="button" hidden>Install app</button><a href="{{ url_for('logout') }}">Log out</a></div>
@@ -91,8 +91,5 @@
       </div>
     </section>
   </main>
-  <script>
-    window.studentLRNs = {{ lrns | tojson }};
-  </script>
 </body>
 </html>

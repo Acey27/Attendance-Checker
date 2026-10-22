@@ -1,9 +1,15 @@
-const CACHE_NAME = "attendance-checker-v1";
+const CACHE_NAME = "attendance-checker-v2";
 const APP_SHELL = [
+  "/static/app.js",
   "/static/style.css",
   "/static/pwa.js",
   "/static/manifest.json",
   "/static/icon.svg",
+  "/static/vendor/tesseract.min.js",
+  "/static/vendor/worker.min.js",
+  "/static/vendor/tesseract-core.wasm.js",
+  "/static/vendor/tesseract-core.wasm",
+  "/static/vendor/tessdata/eng.traineddata.gz",
 ];
 
 self.addEventListener("install", (event) => {
