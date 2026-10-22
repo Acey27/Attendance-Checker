@@ -83,7 +83,7 @@ def daily_student_rows():
                 "status": record["status"] if record else "ABSENT",
                 "sub_status": record.get("sub_status", "-") if record else "-",
                 "date": record["date"] if record else display_date,
-                "time": record["time"] if record else "-",
+                "time": record["time"] if record else now.strftime("%I:%M %p"),
             }
         )
     return rows
@@ -126,6 +126,18 @@ def attendance():
     )
 
 
+@app.post("/api/classroom/unlock")
+def unlock_classroom():
+    if not logged_in_user():
+        return jsonify({"error": "Please log in first."}), 401
+
+    payload = request.get_json(silent=True) or {}
+    password = str(payload.get("password", ""))
+    if not any(item["password"] == password for item in LOGIN_USERS):
+        return jsonify({"error": "That password does not unlock the classroom."}), 401
+    return jsonify({"unlocked": True})
+
+
 @app.post("/api/attendance")
 def record_attendance():
     if not logged_in_user():
@@ -154,7 +166,10 @@ def record_attendance():
         )
 
     now = local_now()
-    status, sub_status = classify_check_in(now)
+    if payload.get("classroom_game"):
+        status, sub_status = "PRESENT", "CLASSROOM ROLL CALL"
+    else:
+        status, sub_status = classify_check_in(now)
     record = {
         "date": now.strftime("%B %d, %Y"),
         "time": now.strftime("%I:%M %p"),
