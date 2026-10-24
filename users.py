@@ -8,7 +8,7 @@ For a public deployment, use a real user store and hashed passwords.
 LOGIN_USERS = [
     {
         "password": "SPSTEM",
-        "name": "Czyrine Palma",
+        "name": " Santino Cabigting",
         "role": "Teacher",
     },
 ]
@@ -16,37 +16,37 @@ LOGIN_USERS = [
 STUDENTS = [
     {
         "lrn": "415507170004",
-        "name": "Czyrine Mae C. Palma",
+        "name": "Czyrine Palma",
         "grade_level": "Grade 9",
         "section": "Darwin",
     },
     {
-        "lrn": "12345678901",
-        "name": "Maria Santos",
+        "lrn": "415616170016",
+        "name": "Ashlie Saet",
         "grade_level": "Grade 9",
         "section": "Darwin",
     },
     {
-        "lrn": "12345678902",
-        "name": "Daniel Cruz",
+        "lrn": "103331170045",
+        "name": "Dean Marzo",
         "grade_level": "Grade 9",
         "section": "Darwin",
     },
     {
-        "lrn": "12345678903",
-        "name": "Aisha Reyes",
+        "lrn": "103286170020",
+        "name": "King Domingo",
         "grade_level": "Grade 9",
         "section": "Darwin",
     },
     {
-        "lrn": "12345678904",
-        "name": "Benjie Aquino",
+        "lrn": "415521170020",
+        "name": "Paige Josue",
         "grade_level": "Grade 9",
         "section": "Darwin",
     },
     {
-        "lrn": "12345678905",
-        "name": "Carla Bautista",
+        "lrn": "415521160019",
+        "name": "Trixie Baccay",
         "grade_level": "Grade 9",
         "section": "Darwin",
     },
